@@ -65,6 +65,9 @@
 <body class="min-h-screen flex flex-col relative">
   <div class="ambient-glow"></div>
 
+  <!-- ========================================================= -->
+  <!-- VIEW 1: LANDING PAGE                                      -->
+  <!-- ========================================================= -->
   <div id="view-landing" class="flex-1 flex flex-col relative z-10">
     <!-- Top Header -->
     <header class="w-full bg-white/90 backdrop-blur-sm border-b border-lime-100 sticky top-0 z-40">
@@ -938,12 +941,12 @@
               </div>
             </div>
 
-            <!-- TAB 3: SEND MAIL VIA WALLET COMPOSER -->
+            <!-- TAB 3: SEND NOTIFICATION / WALLET COMPOSER -->
             <div id="tab-composer" class="hidden space-y-4">
-              <div class="flex items-center justify-between">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 id="composer-title" class="text-lg font-extrabold text-gray-900">Send Mail via Binance Wallet</h2>
-                  <p class="text-[11px] text-gray-500">Send cryptocurrency transaction notifications</p>
+                  <h2 id="composer-title" class="text-lg font-extrabold text-gray-900">Send Binance Notification</h2>
+                  <p id="composer-subtitle" class="text-[11px] text-gray-500">Configure platform-specific transfer notification details</p>
                 </div>
                 <span id="composer-badge" class="px-3 py-1 rounded-lg bg-amber-400 text-gray-900 font-extrabold text-[11px] shadow-xs">
                   Binance Wallet
@@ -951,20 +954,21 @@
               </div>
 
               <form onsubmit="handleSimulateSend(event)" class="space-y-4">
+                <!-- Transaction / Transfer Details -->
                 <div class="bg-white rounded-xl p-5 border border-gray-100 card-shadow space-y-3.5">
                   <div class="flex items-center gap-2.5 pb-2 border-b border-gray-100">
-                    <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <div id="composer-icon-box" class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
                       <i data-lucide="coins" class="w-4 h-4"></i>
                     </div>
                     <div>
-                      <h3 class="text-xs font-bold text-gray-900">Transaction Details</h3>
-                      <p class="text-[10px] text-gray-500">Configure your cryptocurrency transaction</p>
+                      <h3 id="composer-card-heading" class="text-xs font-bold text-gray-900">Transaction Details</h3>
+                      <p id="composer-card-sub" class="text-[10px] text-gray-500">Select asset/currency and enter amount</p>
                     </div>
                   </div>
 
                   <div class="grid sm:grid-cols-2 gap-3.5">
                     <div class="relative">
-                      <label class="block text-[11px] font-semibold text-gray-700 mb-1">Cryptocurrency</label>
+                      <label id="composer-asset-label" class="block text-[11px] font-semibold text-gray-700 mb-1">Cryptocurrency / Currency</label>
                       <button type="button" onclick="toggleCryptoDropdown()" id="crypto-select-btn"
                         class="w-full px-3 py-2 text-xs bg-white border border-amber-400 rounded-lg flex items-center justify-between text-left">
                         <span id="selected-crypto-label" class="font-medium text-gray-800">Bitcoin (BTC)</span>
@@ -973,7 +977,7 @@
 
                       <div id="crypto-dropdown-menu" class="hidden absolute z-30 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg overflow-hidden">
                         <div class="p-1.5 border-b border-gray-100">
-                          <input type="text" id="crypto-search-input" oninput="filterCryptoList()" placeholder="Search cryptocurrency..."
+                          <input type="text" id="crypto-search-input" oninput="filterCryptoList()" placeholder="Search asset or currency..."
                             class="w-full px-2.5 py-1 text-xs border border-gray-200 rounded focus:outline-none focus:border-amber-400" />
                         </div>
                         <div id="crypto-options-list" class="max-h-44 overflow-y-auto text-xs"></div>
@@ -981,53 +985,55 @@
                     </div>
 
                     <div>
-                      <label class="block text-[11px] font-semibold text-gray-700 mb-1">Quantity</label>
-                      <input type="number" step="any" id="tx-quantity" value="" placeholder="Enter quantity" required
+                      <label id="composer-qty-label" class="block text-[11px] font-semibold text-gray-700 mb-1">Quantity / Amount</label>
+                      <input type="number" step="any" id="tx-quantity" value="" placeholder="Enter amount" required
                         class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-amber-400" />
                     </div>
                   </div>
 
                   <div>
-                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Wallet Address</label>
+                    <label id="composer-dest-label" class="block text-[11px] font-semibold text-gray-700 mb-1">Wallet Address</label>
                     <input type="text" id="tx-address" placeholder="Enter destination wallet address" required
                       class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-amber-400" />
                   </div>
                 </div>
 
+                <!-- Recipient Handle / Account Identifier (NOT Email) -->
                 <div class="bg-white rounded-xl p-5 border border-gray-100 card-shadow space-y-3">
                   <div class="flex items-center gap-2.5 pb-2 border-b border-gray-100">
-                    <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
-                      <i data-lucide="mail" class="w-4 h-4"></i>
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                      <i data-lucide="user-check" class="w-4 h-4"></i>
                     </div>
                     <div>
-                      <h3 class="text-xs font-bold text-gray-900">Email Configuration</h3>
-                      <p class="text-[10px] text-gray-500">Set up email delivery options</p>
+                      <h3 id="composer-recipient-heading" class="text-xs font-bold text-gray-900">Recipient Details</h3>
+                      <p id="composer-recipient-sub" class="text-[10px] text-gray-500">In-app recipient identifier (not displayed as an email)</p>
                     </div>
                   </div>
 
                   <div>
-                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Recipient Email</label>
-                    <input type="email" id="tx-recipient" placeholder="recipient@example.com" required
-                      class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-blue-400" />
-                    <button type="button" onclick="setAppTab('history')" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline">
-                      View Email History &rarr;
+                    <label id="composer-recipient-label" class="block text-[11px] font-semibold text-gray-700 mb-1">Recipient Name / Handle / Account ID</label>
+                    <input type="text" id="tx-recipient" placeholder="e.g. @alexmorgan or Account ID" required
+                      class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-emerald-400" />
+                    <button type="button" onclick="setAppTab('history')" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#7cb518] hover:underline">
+                      View Activity History &rarr;
                     </button>
                   </div>
                 </div>
 
+                <!-- Note / Reference Memo -->
                 <div class="bg-white rounded-xl p-5 border border-gray-100 card-shadow space-y-3">
                   <div class="flex items-center gap-2.5 pb-2 border-b border-gray-100">
                     <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
                       <i data-lucide="file-text" class="w-4 h-4"></i>
                     </div>
                     <div>
-                      <h3 class="text-xs font-bold text-gray-900">Billing Message</h3>
-                      <p class="text-[10px] text-gray-500">Include a billing notification</p>
+                      <h3 class="text-xs font-bold text-gray-900">Transfer Note / Memo</h3>
+                      <p class="text-[10px] text-gray-500">Optional note shown inside the notification</p>
                     </div>
                   </div>
 
                   <div>
-                    <label class="block text-[11px] font-semibold text-gray-700 mb-1.5">Send Billing Message?</label>
+                    <label class="block text-[11px] font-semibold text-gray-700 mb-1.5">Include Note?</label>
                     <div class="grid grid-cols-2 gap-2.5">
                       <button type="button" id="billing-yes-btn" onclick="setBillingToggle(true)"
                         class="py-2 rounded-lg text-xs font-bold border border-amber-300 bg-amber-50 text-amber-800">
@@ -1041,105 +1047,147 @@
                   </div>
 
                   <div id="billing-content-box" class="hidden space-y-2 pt-1">
-                    <label class="block text-[11px] font-semibold text-gray-700">Billing Message Content</label>
-                    <textarea id="billing-textarea" rows="3" placeholder="Enter your billing message or use auto-generation..."
+                    <label class="block text-[11px] font-semibold text-gray-700">Note Content</label>
+                    <textarea id="billing-textarea" rows="3" placeholder="Enter transfer memo or note..."
                       class="w-full p-2.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-amber-400"></textarea>
                     <button type="button" onclick="autoGenerateBilling()"
                       class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold text-xs">
-                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Auto Generate
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Fill Note
                     </button>
                   </div>
                 </div>
 
                 <div class="flex justify-center pt-1">
-                  <button type="submit"
+                  <button type="submit" id="composer-submit-btn"
                     class="px-6 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-gray-900 font-extrabold text-xs flex items-center gap-1.5 shadow-sm">
                     <i data-lucide="send" class="w-3.5 h-3.5"></i>
-                    Send Transaction Notification
+                    Send Notification
                   </button>
                 </div>
               </form>
             </div>
 
-            <!-- TAB 4: GENERATE BINANCE RECEIPT & WITHDRAWAL DETAILS -->
+            <!-- TAB 4: PLATFORM-SPECIFIC RECEIPT GENERATOR -->
             <div id="tab-receipt-gen" class="hidden space-y-4">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 id="receipt-page-title" class="text-lg font-extrabold text-gray-900">Generate Binance Receipt</h2>
-                  <p class="text-[11px] text-gray-500">Create cryptocurrency transaction receipts</p>
+                  <h2 id="receipt-page-title" class="text-lg font-extrabold text-gray-900">Generate Transaction Receipt</h2>
+                  <p class="text-[11px] text-gray-500">Select a platform to generate a receipt matching its authentic look</p>
                 </div>
                 <span id="receipt-top-badge" class="px-3 py-1 rounded-lg bg-amber-400 text-gray-900 font-extrabold text-[10px] shadow-2xs">
-                  Binance Wallet
+                  Binance
                 </span>
+              </div>
+
+              <!-- Platform Selector Bar for Receipt Generator -->
+              <div class="bg-white rounded-xl p-4 border border-gray-100 card-shadow">
+                <label class="block text-[11px] font-semibold text-gray-700 mb-2">Select Platform Template</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2" id="receipt-platform-pills">
+                  <button type="button" onclick="selectReceiptPlatform('Binance')" data-rplat="Binance"
+                    class="rplat-btn py-2 px-2.5 rounded-lg border-2 border-amber-400 bg-amber-50 text-gray-900 font-bold text-[11px] flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span> Binance
+                  </button>
+                  <button type="button" onclick="selectReceiptPlatform('Cashapp')" data-rplat="Cashapp"
+                    class="rplat-btn py-2 px-2.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold text-[11px] flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#00D632]"></span> Cash App
+                  </button>
+                  <button type="button" onclick="selectReceiptPlatform('Zelle')" data-rplat="Zelle"
+                    class="rplat-btn py-2 px-2.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold text-[11px] flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#6D1ED4]"></span> Zelle
+                  </button>
+                  <button type="button" onclick="selectReceiptPlatform('PayPal')" data-rplat="PayPal"
+                    class="rplat-btn py-2 px-2.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold text-[11px] flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#003087]"></span> PayPal
+                  </button>
+                  <button type="button" onclick="selectReceiptPlatform('Apple Pay')" data-rplat="Apple Pay"
+                    class="rplat-btn py-2 px-2.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold text-[11px] flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-black"></span> Apple Pay
+                  </button>
+                  <button type="button" onclick="selectReceiptPlatform('Coinbase')" data-rplat="Coinbase"
+                    class="rplat-btn py-2 px-2.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold text-[11px] flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#0052FF]"></span> Coinbase
+                  </button>
+                  <button type="button" onclick="selectReceiptPlatform('Trust Wallet')" data-rplat="Trust Wallet"
+                    class="rplat-btn py-2 px-2.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold text-[11px] flex items-center justify-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#0500FF]"></span> Trust Wallet
+                  </button>
+                </div>
               </div>
 
               <!-- Receipt Generator Form -->
               <form id="receipt-form" onsubmit="handleGenerateReceipt(event)" class="space-y-4">
-                <!-- Transaction Details -->
                 <div class="bg-white rounded-xl p-5 border border-gray-100 card-shadow space-y-3.5">
                   <div class="flex items-center gap-2.5 pb-2 border-b border-gray-100">
-                    <div class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
+                    <div id="rec-form-icon-box" class="w-7 h-7 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center">
                       <i data-lucide="coins" class="w-4 h-4"></i>
                     </div>
                     <div>
                       <h3 class="text-xs font-bold text-gray-900">Transaction Details</h3>
-                      <p class="text-[10px] text-gray-500">Generate Binance Receipt</p>
+                      <p id="rec-form-subtitle" class="text-[10px] text-gray-500">Enter details for Binance receipt</p>
                     </div>
                   </div>
 
                   <div class="grid sm:grid-cols-3 gap-3.5">
                     <div>
-                      <label class="block text-[11px] font-semibold text-gray-700 mb-1">Cryptocurrency</label>
+                      <label id="rec-asset-label" class="block text-[11px] font-semibold text-gray-700 mb-1">Cryptocurrency / Currency</label>
                       <select id="rec-crypto" onchange="syncReceiptDefaults()"
                         class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg bg-white focus:outline-none focus:border-amber-400">
-                        <option value="Bitcoin (BTC)" data-net="BTC" data-sym="BTC" data-fee="0.0005 BTC" data-usd-rate="95000">Bitcoin (BTC)</option>
-                        <option value="Ethereum (ETH)" data-net="ETH" data-sym="ETH" data-fee="0.01 ETH" data-usd-rate="1272.58">Ethereum (ETH)</option>
-                        <option value="USDT (TRC20)" data-net="TRX" data-sym="USDT" data-fee="1 USDT" data-usd-rate="1">USDT (TRC20)</option>
-                        <option value="USDT (ERC20)" data-net="ETH" data-sym="USDT" data-fee="4.5 USDT" data-usd-rate="1">USDT (ERC20)</option>
-                        <option value="BNB Smart Chain (BNB)" data-net="BSC" data-sym="BNB" data-fee="0.0005 BNB" data-usd-rate="620">BNB Smart Chain (BNB)</option>
                       </select>
                     </div>
 
                     <div>
-                      <label class="block text-[11px] font-semibold text-gray-700 mb-1">Amount</label>
+                      <label id="rec-amount-label" class="block text-[11px] font-semibold text-gray-700 mb-1">Amount</label>
                       <input type="number" step="any" id="rec-amount" value="" placeholder="Enter amount" oninput="syncReceiptDefaults()" required
                         class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-amber-400" />
                     </div>
 
-                    <div>
-                      <label class="block text-[11px] font-semibold text-gray-700 mb-1">USD Equivalent</label>
-                      <input type="text" id="rec-usd" value="" placeholder="e.g. $25,451.60"
+                    <div id="rec-usd-wrapper">
+                      <label class="block text-[11px] font-semibold text-gray-700 mb-1">USD Value</label>
+                      <input type="text" id="rec-usd" value="" placeholder="Auto or custom USD"
                         class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-amber-400" />
                     </div>
                   </div>
 
-                  <div>
-                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Receiver Address</label>
-                    <input type="text" id="rec-address" value="" placeholder="Enter receiver address" required
-                      class="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg focus:outline-none focus:border-amber-400" />
+                  <div class="grid sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label id="rec-recipient-name-label" class="block text-[11px] font-semibold text-gray-700 mb-1">Recipient Name / Handle</label>
+                      <input type="text" id="rec-recipient-name" value="" placeholder="e.g. Jordan Taylor or $jordant"
+                        class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-amber-400" />
+                    </div>
+
+                    <div>
+                      <label id="rec-address-label" class="block text-[11px] font-semibold text-gray-700 mb-1">Receiver Address / Account / Phone</label>
+                      <input type="text" id="rec-address" value="" placeholder="Enter destination address or account" required
+                        class="w-full px-3 py-2 text-xs font-mono border border-gray-200 rounded-lg focus:outline-none focus:border-amber-400" />
+                    </div>
+                  </div>
+
+                  <div id="rec-note-row" class="hidden">
+                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Payment Note / Memo</label>
+                    <input type="text" id="rec-note" value="" placeholder="e.g. Dinner split, Invoice #402, Rent"
+                      class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-amber-400" />
                   </div>
                 </div>
 
-                <!-- Network Fee -->
-                <div class="bg-white rounded-xl p-5 border border-gray-100 card-shadow space-y-2.5">
+                <!-- Network Fee (Shown for Crypto / Hybrid platforms, hidden for pure USD fiat apps like Zelle / Apple Pay) -->
+                <div id="rec-fee-section" class="bg-white rounded-xl p-5 border border-gray-100 card-shadow space-y-2.5">
                   <div class="flex items-center gap-2.5 pb-2 border-b border-gray-100">
                     <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                       <i data-lucide="fuel" class="w-4 h-4"></i>
                     </div>
                     <div>
-                      <h3 class="text-xs font-bold text-gray-900">Network Fee</h3>
-                      <p class="text-[10px] text-gray-500">Transaction network fee details</p>
+                      <h3 class="text-xs font-bold text-gray-900">Network / Service Fee</h3>
+                      <p class="text-[10px] text-gray-500">Calculates automatically when you enter an amount</p>
                     </div>
                   </div>
 
                   <div>
-                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Network Fee</label>
+                    <label class="block text-[11px] font-semibold text-gray-700 mb-1">Fee</label>
                     <div class="relative">
-                      <input type="text" id="rec-fee" value="" placeholder="Enter network fee"
+                      <input type="text" id="rec-fee" value="" placeholder="Auto-calculates on amount entry"
                         class="w-full px-3 py-2 pr-8 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-amber-400" />
                       <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500 absolute right-3 top-2.5"></i>
                     </div>
-                    <p class="text-[10px] text-gray-400 mt-1">Automatically calculated based on amount and coin selected.</p>
                   </div>
                 </div>
 
@@ -1151,7 +1199,7 @@
                     </div>
                     <div>
                       <h3 class="text-xs font-bold text-gray-900">Transaction Mode</h3>
-                      <p class="text-[10px] text-gray-500">Select transaction type</p>
+                      <p class="text-[10px] text-gray-500">Select transaction direction</p>
                     </div>
                   </div>
 
@@ -1162,7 +1210,7 @@
                         <i data-lucide="send" class="w-3.5 h-3.5"></i>
                       </div>
                       <span class="text-xs font-bold text-amber-600">Send</span>
-                      <span class="text-[10px] text-gray-400">Outgoing transaction</span>
+                      <span class="text-[10px] text-gray-400">Outgoing payment / transfer</span>
                     </button>
 
                     <button type="button" id="mode-receive-btn" onclick="setReceiptMode('receive')"
@@ -1171,7 +1219,7 @@
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
                       </div>
                       <span class="text-xs font-bold text-gray-700">Receive</span>
-                      <span class="text-[10px] text-gray-400">Incoming transaction</span>
+                      <span class="text-[10px] text-gray-400">Incoming payment / transfer</span>
                     </button>
                   </div>
                 </div>
@@ -1210,7 +1258,7 @@
                 </div>
 
                 <div class="flex justify-center pt-1">
-                  <button type="submit"
+                  <button type="submit" id="rec-submit-btn"
                     class="px-5 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-500 text-gray-900 font-extrabold text-xs inline-flex items-center gap-1.5 shadow-sm">
                     <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
                     Generate Receipt
@@ -1218,7 +1266,11 @@
                 </div>
               </form>
 
-              <!-- Dark Withdrawal Details Output Panel -->
+              <!-- ======================================================= -->
+              <!-- RECEIPT OUTPUT TEMPLATES (PLATFORM-AUTHENTIC STYLES)    -->
+              <!-- ======================================================= -->
+
+              <!-- 1. BINANCE WITHDRAWAL DETAILS OUTPUT -->
               <div id="withdrawal-output-panel" class="hidden bg-[#181c23] text-gray-100 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden">
                 <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
                   <button type="button" onclick="backToReceiptForm()" class="text-gray-300 hover:text-white flex items-center gap-1.5 text-xs font-medium">
@@ -1226,7 +1278,7 @@
                     <span>Back</span>
                   </button>
                   <h3 class="text-sm font-bold text-white">Withdrawal Details</h3>
-                  <button type="button" onclick="alert('Support ticket preview opened (Demo)')" class="text-gray-300 hover:text-white" title="Support">
+                  <button type="button" onclick="alert('Support view')" class="text-gray-300 hover:text-white" title="Support">
                     <i data-lucide="headphones" class="w-4 h-4"></i>
                   </button>
                 </div>
@@ -1241,7 +1293,6 @@
                     <p id="out-status-note" class="text-xs text-slate-400">
                       Crypto transferred out of Binance. Please contact the recipient platform for your transaction receipt.
                     </p>
-
                   </div>
 
                   <div class="py-5 space-y-4 text-xs">
@@ -1294,25 +1345,222 @@
                   </div>
 
                   <div class="grid sm:grid-cols-2 gap-3 pt-3">
-                    <button type="button" onclick="alert('Scam report action (Demo)')"
-                      class="py-3 px-4 rounded-lg bg-[#2a2f38] hover:bg-[#343a46] text-white font-semibold text-xs transition">
+                    <button type="button" class="py-3 px-4 rounded-lg bg-[#2a2f38] hover:bg-[#343a46] text-white font-semibold text-xs transition">
                       Scam Report
                     </button>
-                    <button type="button" onclick="alert('Address saved to demo list')"
-                      class="py-3 px-4 rounded-lg bg-[#2a2f38] hover:bg-[#343a46] text-white font-semibold text-xs transition">
+                    <button type="button" class="py-3 px-4 rounded-lg bg-[#2a2f38] hover:bg-[#343a46] text-white font-semibold text-xs transition">
                       Save Address
                     </button>
                   </div>
                 </div>
               </div>
-              <!-- Compact Blue-Accent Transfer Receipt Output Panel -->
+
+              <!-- 2. CASH APP RECEIPT (Distinct White/Green Cash App UI for USD, BTC & USDT) -->
+              <div id="cashapp-output-panel" class="hidden max-w-md mx-auto bg-white text-gray-900 rounded-3xl border border-gray-200 shadow-2xl overflow-hidden">
+                <div class="px-5 py-4 flex items-center justify-between border-b border-gray-100">
+                  <button type="button" onclick="backToReceiptForm()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-800">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                  <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#00D632]">
+                    <span class="w-5 h-5 rounded-md bg-[#00D632] text-white flex items-center justify-center font-black text-xs">$</span>
+                    Cash App
+                  </span>
+                  <span class="w-8"></span>
+                </div>
+
+                <div class="p-7 text-center space-y-4">
+                  <div id="ca-avatar" class="w-16 h-16 rounded-full bg-[#00D632] text-white font-extrabold text-xl flex items-center justify-center mx-auto shadow-md">
+                    JT
+                  </div>
+                  <div>
+                    <h3 id="ca-recipient-name" class="text-lg font-extrabold text-gray-900">Jordan Taylor</h3>
+                    <p id="ca-cashtag" class="text-xs font-medium text-gray-400 mt-0.5">$jordant</p>
+                  </div>
+
+                  <div class="py-2">
+                    <div id="ca-amount" class="text-4xl font-black tracking-tight text-gray-900">$450.00</div>
+                    <p id="ca-sub-usd" class="hidden text-xs font-semibold text-gray-500 mt-1"></p>
+                    <p id="ca-note" class="text-xs text-gray-500 mt-2">For dinner &amp; tickets</p>
+                  </div>
+
+                  <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#00D632]/15 text-[#009e24] text-xs font-bold">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                    <span id="ca-status-label">Completed</span>
+                  </div>
+
+                  <div class="pt-4 border-t border-gray-100 text-left space-y-3 text-xs">
+                    <div class="flex justify-between">
+                      <span class="text-gray-400">Payment Method</span>
+                      <span id="ca-source" class="font-bold text-gray-800">Cash Balance</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-400">Date &amp; Time</span>
+                      <span id="ca-datetime" class="font-semibold text-gray-800">Dec 5, 2026 at 8:07 PM</span>
+                    </div>
+                    <div id="ca-fee-row" class="hidden flex justify-between">
+                      <span class="text-gray-400">Network Fee</span>
+                      <span id="ca-fee" class="font-semibold text-gray-800">0.0002 BTC</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-400">Transaction Number</span>
+                      <span id="ca-txnum" class="font-mono font-semibold text-gray-700">#CA-8492014</span>
+                    </div>
+                  </div>
+
+                  <div class="pt-3">
+                    <button type="button" onclick="backToReceiptForm()" class="w-full py-3 rounded-full bg-[#00D632] hover:bg-[#00bd2c] text-white font-extrabold text-xs transition">
+                      Done
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 3. ZELLE RECEIPT (Purple Bank Transfer UI - USD Only) -->
+              <div id="zelle-output-panel" class="hidden max-w-md mx-auto bg-white text-gray-900 rounded-2xl border border-purple-100 shadow-2xl overflow-hidden">
+                <div class="bg-[#6D1ED4] text-white px-6 py-5">
+                  <div class="flex items-center justify-between mb-4">
+                    <button type="button" onclick="backToReceiptForm()" class="text-white/80 hover:text-white text-xs flex items-center gap-1">
+                      <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                    </button>
+                    <span class="font-black tracking-tight text-base italic">Zelle&reg;</span>
+                    <span class="w-10"></span>
+                  </div>
+                  <div class="text-center space-y-1">
+                    <div id="zl-direction" class="text-[11px] uppercase tracking-wider text-purple-200 font-semibold">You Sent</div>
+                    <div id="zl-amount" class="text-4xl font-extrabold">$1,250.00</div>
+                    <div class="inline-flex items-center gap-1 text-xs text-emerald-300 font-semibold pt-1">
+                      <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Delivered
+                    </div>
+                  </div>
+                </div>
+
+                <div class="p-6 space-y-4 text-xs">
+                  <div class="bg-purple-50/70 border border-purple-100 rounded-xl p-3.5 flex items-center justify-between">
+                    <div>
+                      <div class="text-[10px] text-purple-700 font-semibold uppercase">Recipient</div>
+                      <div id="zl-recipient" class="text-sm font-extrabold text-gray-900 mt-0.5">Morgan Ellis</div>
+                      <div id="zl-contact" class="text-[11px] text-gray-500 mt-0.5">(555) 234-8891</div>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-[#6D1ED4] text-white font-bold flex items-center justify-center">Z</div>
+                  </div>
+
+                  <div class="space-y-3 pt-1">
+                    <div class="flex justify-between border-b border-gray-100 pb-2.5">
+                      <span class="text-gray-400">Status</span>
+                      <span class="font-bold text-emerald-600">Money Sent</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-100 pb-2.5">
+                      <span class="text-gray-400">Sent From</span>
+                      <span class="font-semibold text-gray-800">Checking Account (••4821)</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-100 pb-2.5">
+                      <span class="text-gray-400">Date</span>
+                      <span id="zl-date" class="font-semibold text-gray-800">Dec 05, 2026</span>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-100 pb-2.5">
+                      <span class="text-gray-400">Memo</span>
+                      <span id="zl-memo" class="font-semibold text-gray-800">Zelle Transfer</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-400">Confirmation #</span>
+                      <span id="zl-conf" class="font-mono font-bold text-[#6D1ED4]">ZLP99482710</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4. PAYPAL RECEIPT (Classic Blue/White PayPal Activity Receipt - USD & Bitcoin) -->
+              <div id="paypal-output-panel" class="hidden max-w-md mx-auto bg-white text-gray-900 rounded-2xl border border-blue-100 shadow-2xl overflow-hidden">
+                <div class="bg-[#003087] text-white px-6 py-4 flex items-center justify-between">
+                  <button type="button" onclick="backToReceiptForm()" class="text-white/80 hover:text-white text-xs flex items-center gap-1">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+                  </button>
+                  <span class="font-extrabold italic text-base tracking-tight">Pay<span class="text-[#0079C1]">Pal</span></span>
+                  <span class="w-10"></span>
+                </div>
+
+                <div class="p-6 space-y-5">
+                  <div class="text-center space-y-1.5 pb-4 border-b border-gray-100">
+                    <div id="pp-direction-text" class="text-xs text-gray-500">Payment sent to</div>
+                    <div id="pp-recipient" class="text-base font-extrabold text-gray-900">Taylor Brooks</div>
+                    <div id="pp-amount" class="text-3xl font-extrabold text-[#003087] pt-1">$320.00 USD</div>
+                    <div id="pp-sub-usd" class="hidden text-xs text-gray-500"></div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                      Completed
+                    </span>
+                  </div>
+
+                  <div class="space-y-3 text-xs">
+                    <div class="flex justify-between">
+                      <span class="text-gray-500">Transaction ID</span>
+                      <span id="pp-txid" class="font-mono font-semibold text-gray-800">8HK49201PP94821</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-500">Date</span>
+                      <span id="pp-date" class="font-semibold text-gray-800">5 Dec 2026, 20:07:41</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-500">Funding Source</span>
+                      <span id="pp-funding" class="font-semibold text-gray-800">PayPal Balance</span>
+                    </div>
+                    <div id="pp-fee-row" class="flex justify-between">
+                      <span class="text-gray-500">Fee</span>
+                      <span id="pp-fee" class="font-semibold text-gray-800">$0.00 USD</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-gray-500">Note</span>
+                      <span id="pp-note" class="font-semibold text-gray-800">Friends &amp; Family</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 5. APPLE PAY / APPLE CASH RECEIPT (iOS Wallet Dark/Light Card - USD Only) -->
+              <div id="apple-output-panel" class="hidden max-w-md mx-auto bg-[#1c1c1e] text-white rounded-3xl border border-zinc-800 shadow-2xl overflow-hidden">
+                <div class="px-5 py-4 flex items-center justify-between border-b border-zinc-800">
+                  <button type="button" onclick="backToReceiptForm()" class="text-blue-400 hover:text-blue-300 text-xs font-semibold flex items-center gap-1">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i> Wallet
+                  </button>
+                  <span class="text-xs font-bold tracking-tight">Apple Cash</span>
+                  <span class="w-10"></span>
+                </div>
+
+                <div class="p-6 space-y-5">
+                  <div class="text-center space-y-1">
+                    <div id="ap-amount" class="text-4xl font-bold tracking-tight text-white">$180.00</div>
+                    <div id="ap-recipient" class="text-sm font-medium text-zinc-300">Sent to Cameron Lee</div>
+                    <div id="ap-date" class="text-xs text-zinc-500">Today, 8:07 PM</div>
+                  </div>
+
+                  <div class="bg-[#2c2c2e] rounded-2xl p-4 space-y-3 text-xs">
+                    <div class="flex justify-between border-b border-zinc-700/70 pb-2.5">
+                      <span class="text-zinc-400">Status</span>
+                      <span class="font-semibold text-emerald-400">Completed</span>
+                    </div>
+                    <div class="flex justify-between border-b border-zinc-700/70 pb-2.5">
+                      <span class="text-zinc-400">Card Used</span>
+                      <span class="font-semibold text-white">Apple Cash &bull;&bull;&bull;&bull; 1042</span>
+                    </div>
+                    <div class="flex justify-between border-b border-zinc-700/70 pb-2.5">
+                      <span class="text-zinc-400">Currency</span>
+                      <span class="font-semibold text-white">USD ($)</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-zinc-400">Transaction Number</span>
+                      <span id="ap-txid" class="font-mono text-zinc-300">AP-90482173</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 6. COMPACT CRYPTO TRANSFER RECEIPT (Coinbase / Trust Wallet) -->
               <div id="compact-output-panel" class="hidden bg-[#090b0e] text-gray-100 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden relative">
                 <div class="px-5 py-3 border-b border-slate-800/80 flex items-center justify-between">
                   <button type="button" onclick="backToReceiptForm()" class="text-slate-300 hover:text-white flex items-center gap-1.5 text-xs font-medium">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     <span>Back to Generator</span>
                   </button>
-                  <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Transfer Receipt</span>
+                  <span id="cmp-platform-label" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Transfer Receipt</span>
                 </div>
 
                 <div class="p-8 max-w-xl mx-auto text-center space-y-5">
@@ -1423,61 +1671,188 @@
     </div>
   </div>
 
-  <!-- Notification Preview Modal -->
-  <div id="preview-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-gray-100 space-y-3.5">
-      <div class="flex items-center justify-between border-b border-gray-100 pb-2.5">
-        
-        <button onclick="closePreviewModal()" class="text-gray-400 hover:text-gray-700">
+  <!-- In-App Notification Preview Modal (Not Email) -->
+  <div id="preview-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-zinc-900 text-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-zinc-800 space-y-4">
+      <div class="flex items-center justify-between border-b border-zinc-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#22c55e]"></span>
+          <span class="text-xs font-bold text-zinc-200">Notification Dispatched</span>
+        </div>
+        <button onclick="closePreviewModal()" class="text-zinc-400 hover:text-white">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 space-y-2 text-xs">
-        <div id="modal-wallet-name" class="font-extrabold text-gray-900">Binance Wallet</div>
-        <div id="modal-amount" class="text-xl font-extrabold text-[#7cb518]">0.00 BTC</div>
-        <div class="text-gray-600"><span class="text-gray-400">To:</span> <span id="modal-recipient">recipient@example.com</span></div>
-        <div class="text-gray-600 break-all"><span class="text-gray-400">Address:</span> <span id="modal-address" class="font-mono text-[11px]">-</span></div>
-        <div id="modal-billing-wrapper" class="hidden pt-2 border-t border-gray-200 italic text-gray-700">
+
+      <div class="bg-zinc-950 rounded-xl p-4 border border-zinc-800 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span id="modal-wallet-name" class="font-extrabold text-white">Binance</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-semibold">Delivered</span>
+        </div>
+        <div id="modal-amount" class="text-2xl font-extrabold text-[#7cb518]">$0.00 USD</div>
+        <div class="text-zinc-300"><span class="text-zinc-500">Recipient:</span> <span id="modal-recipient" class="font-semibold">@user</span></div>
+        <div class="text-zinc-300 break-all"><span class="text-zinc-500">Destination:</span> <span id="modal-address" class="font-mono text-[11px]">-</span></div>
+        <div id="modal-billing-wrapper" class="hidden pt-2 border-t border-zinc-800 italic text-zinc-300">
           "<span id="modal-billing-text"></span>"
         </div>
       </div>
-      <button onclick="closePreviewModal()" class="w-full lime-btn py-2 rounded-lg font-bold text-xs">Close</button>
+
+      <button onclick="closePreviewModal()" class="w-full lime-btn py-2.5 rounded-lg font-bold text-xs">Done</button>
     </div>
   </div>
 
   <script>
+    const PLATFORM_CURRENCY_CONFIG = {
+      'Zelle': {
+        assets: [
+          { name: 'US Dollar', symbol: 'USD', net: 'Zelle USD', fee: '$0.00', usdRate: 1, isFiat: true }
+        ],
+        destLabel: 'Recipient Phone Number or Zelle Tag',
+        destPlaceholder: 'e.g. (555) 234-8891 or @morgan',
+        recipientLabel: 'Recipient Full Name',
+        recipientPlaceholder: 'e.g. Morgan Ellis',
+        hasFee: false,
+        receiptTemplate: 'zelle',
+        badgeClass: 'bg-[#6D1ED4] text-white'
+      },
+      'Apple Pay': {
+        assets: [
+          { name: 'US Dollar', symbol: 'USD', net: 'Apple Cash USD', fee: '$0.00', usdRate: 1, isFiat: true }
+        ],
+        destLabel: 'Apple ID Phone / Contact',
+        destPlaceholder: 'e.g. +1 (555) 890-1122',
+        recipientLabel: 'Recipient Name',
+        recipientPlaceholder: 'e.g. Cameron Lee',
+        hasFee: false,
+        receiptTemplate: 'apple',
+        badgeClass: 'bg-zinc-900 text-white'
+      },
+      'Cashapp': {
+        assets: [
+          { name: 'US Dollar (Cash)', symbol: 'USD', net: 'Cash Balance', fee: '$0.00', usdRate: 1, isFiat: true },
+          { name: 'Bitcoin', symbol: 'BTC', net: 'Bitcoin', fee: '0.0002 BTC', usdRate: 95000, isFiat: false },
+          { name: 'Tether (USDT)', symbol: 'USDT', net: 'USDT', fee: '1.00 USDT', usdRate: 1, isFiat: false }
+        ],
+        destLabel: '$Cashtag or BTC/USDT Address',
+        destPlaceholder: 'e.g. $jordant or bc1q...',
+        recipientLabel: 'Recipient Display Name',
+        recipientPlaceholder: 'e.g. Jordan Taylor',
+        hasFee: true,
+        receiptTemplate: 'cashapp',
+        badgeClass: 'bg-[#00D632] text-white'
+      },
+      'PayPal': {
+        assets: [
+          { name: 'US Dollar', symbol: 'USD', net: 'PayPal USD', fee: '$0.00 USD', usdRate: 1, isFiat: true },
+          { name: 'Bitcoin', symbol: 'BTC', net: 'PayPal Crypto', fee: '0.0003 BTC', usdRate: 95000, isFiat: false }
+        ],
+        destLabel: 'PayPal Handle (@username) or Crypto Address',
+        destPlaceholder: 'e.g. @taylorbrooks',
+        recipientLabel: 'Recipient Name',
+        recipientPlaceholder: 'e.g. Taylor Brooks',
+        hasFee: true,
+        receiptTemplate: 'paypal',
+        badgeClass: 'bg-[#003087] text-white'
+      },
+      'Binance': {
+        assets: [
+          { name: 'Bitcoin', symbol: 'BTC', net: 'BTC', fee: '0.0005 BTC', usdRate: 95000, isFiat: false },
+          { name: 'Ethereum', symbol: 'ETH', net: 'ETH', fee: '0.01 ETH', usdRate: 2800, isFiat: false },
+          { name: 'USDT (TRC20)', symbol: 'USDT', net: 'TRX', fee: '1 USDT', usdRate: 1, isFiat: false },
+          { name: 'USDT (ERC20)', symbol: 'USDT', net: 'ETH', fee: '4.5 USDT', usdRate: 1, isFiat: false },
+          { name: 'BNB Smart Chain', symbol: 'BNB', net: 'BSC', fee: '0.0005 BNB', usdRate: 620, isFiat: false }
+        ],
+        destLabel: 'Receiver Wallet Address',
+        destPlaceholder: 'Enter destination wallet address',
+        recipientLabel: 'Recipient UID / Nickname',
+        recipientPlaceholder: 'e.g. UID 48291044',
+        hasFee: true,
+        receiptTemplate: 'binance',
+        badgeClass: 'bg-amber-400 text-gray-900'
+      },
+      'Coinbase': {
+        assets: [
+          { name: 'Bitcoin', symbol: 'BTC', net: 'Bitcoin', fee: '0.0003 BTC', usdRate: 95000, isFiat: false },
+          { name: 'Ethereum', symbol: 'ETH', net: 'Ethereum', fee: '0.01 ETH', usdRate: 2800, isFiat: false },
+          { name: 'USDT', symbol: 'USDT', net: 'Ethereum', fee: '3.5 USDT', usdRate: 1, isFiat: false },
+          { name: 'US Dollar', symbol: 'USD', net: 'USD Balance', fee: '$0.00', usdRate: 1, isFiat: true }
+        ],
+        destLabel: 'Wallet Address or Coinbase Handle',
+        destPlaceholder: 'e.g. 0x71C...89A',
+        recipientLabel: 'Recipient Name / Handle',
+        recipientPlaceholder: 'e.g. Alex Rivera',
+        hasFee: true,
+        receiptTemplate: 'compact',
+        badgeClass: 'bg-[#0052FF] text-white'
+      },
+      'Trust Wallet': {
+        assets: [
+          { name: 'Ethereum', symbol: 'ETH', net: 'ERC20', fee: '0.01 ETH', usdRate: 2800, isFiat: false },
+          { name: 'Bitcoin', symbol: 'BTC', net: 'Bitcoin', fee: '0.0004 BTC', usdRate: 95000, isFiat: false },
+          { name: 'USDT (TRC20)', symbol: 'USDT', net: 'TRC20', fee: '1 USDT', usdRate: 1, isFiat: false },
+          { name: 'BNB Smart Chain', symbol: 'BNB', net: 'BEP20', fee: '0.0005 BNB', usdRate: 620, isFiat: false }
+        ],
+        destLabel: 'Destination Wallet Address',
+        destPlaceholder: 'e.g. 0x94a...3f1c',
+        recipientLabel: 'Wallet Label / Contact',
+        recipientPlaceholder: 'e.g. Main Vault',
+        hasFee: true,
+        receiptTemplate: 'compact',
+        badgeClass: 'bg-[#0500FF] text-white'
+      }
+    };
+
+    const DEFAULT_CRYPTO_CONFIG = {
+      assets: [
+        { name: 'Bitcoin', symbol: 'BTC', net: 'BTC', fee: '0.0005 BTC', usdRate: 95000, isFiat: false },
+        { name: 'Ethereum', symbol: 'ETH', net: 'ETH', fee: '0.01 ETH', usdRate: 2800, isFiat: false },
+        { name: 'TRC20', symbol: 'USDT', net: 'TRX', fee: '1 USDT', usdRate: 1, isFiat: false },
+        { name: 'ERC20', symbol: 'USDT', net: 'ETH', fee: '4.5 USDT', usdRate: 1, isFiat: false }
+      ],
+      destLabel: 'Wallet Address',
+      destPlaceholder: 'Enter destination wallet address',
+      recipientLabel: 'Recipient Handle / Account ID',
+      recipientPlaceholder: 'e.g. @recipient',
+      hasFee: true,
+      receiptTemplate: 'binance',
+      badgeClass: 'bg-amber-400 text-gray-900'
+    };
+
+    function getPlatformConfig(name) {
+      return PLATFORM_CURRENCY_CONFIG[name] || DEFAULT_CRYPTO_CONFIG;
+    }
+
     let state = {
       mailsCount: 74,
       receiptsCount: 8,
       humanVerified: true,
       selectedWallet: { name: 'Binance', code: 'BNB', bg: 'bg-amber-400 text-gray-900' },
-      selectedCrypto: { name: 'Bitcoin', symbol: 'BTC' },
+      selectedCrypto: { name: 'Bitcoin', symbol: 'BTC', isFiat: false },
+      receiptPlatform: 'Binance',
       receiptMode: 'send',
       includeBilling: false,
       history: [
-        { wallet: 'Coinbase', amount: '0.68864814 BTC', recipient: 'ja••••••••@gmail.com', time: 'Just now' },
-        { wallet: 'Binance', amount: '0.21076000 BTC', recipient: 'po••••••••@gmail.com', time: 'Just now' },
-        { wallet: 'Trust Wallet', amount: '8403 USDT', recipient: 'me••••••••@gmail.com', time: 'Just now' },
-        { wallet: 'Crypto', amount: '0.21076000 BTC', recipient: 'Bl••••••••@gmail.com', time: 'Just now' },
-        { wallet: 'Binance', amount: '0.975344283 BTC', recipient: 'ev••••••••@yahoo.com.tw', time: 'Just now' },
-        { wallet: 'Crypto', amount: '0.01404850 BTC', recipient: 'po••••••••@gmail.com', time: 'Just now' },
-        { wallet: 'Binance', amount: '800 USDT', recipient: 'lo••••••••@gmail.com', time: 'Just now' },
-        { wallet: 'Binance', amount: '780 USDT', recipient: 'up••••••••@gmail.com', time: 'Just now' },
-        { wallet: 'MetaMask', amount: '28013 USDT', recipient: 'na••••••••@gatewaytouae.com', time: 'Just now' },
-        { wallet: 'Crypto', amount: '92.75964584 ETH', recipient: 'LL••••••••@yahoo.com', time: 'Just now' }
+        { wallet: 'Coinbase', amount: '0.68864814 BTC', recipient: '@james_c', time: 'Just now' },
+        { wallet: 'Zelle', amount: '$1,250.00 USD', recipient: 'Morgan Ellis', time: 'Just now' },
+        { wallet: 'Cashapp', amount: '$450.00 USD', recipient: '$jordant', time: 'Just now' },
+        { wallet: 'PayPal', amount: '$320.00 USD', recipient: 'Taylor Brooks', time: 'Just now' },
+        { wallet: 'Apple Pay', amount: '$180.00 USD', recipient: 'Cameron Lee', time: 'Just now' },
+        { wallet: 'Binance', amount: '0.975344283 BTC', recipient: 'UID 48291044', time: 'Just now' },
+        { wallet: 'Trust Wallet', amount: '8403 USDT', recipient: '0x94a...3f1c', time: 'Just now' }
       ]
     };
 
     const walletsData = [
       { name: 'Binance', code: 'BNB', bg: 'bg-amber-400 text-gray-900', tag: 'HOT' },
       { name: 'Coinbase', code: 'CB', bg: 'bg-blue-600 text-white', tag: 'NEW' },
-      { name: 'Cashapp', code: '$', bg: 'bg-emerald-500 text-white', tag: 'TRENDING' },
+      { name: 'Cashapp', code: '$', bg: 'bg-[#00D632] text-white', tag: 'TRENDING' },
       { name: 'Trust Wallet', code: 'TW', bg: 'bg-blue-500 text-white', tag: 'NEW' },
       { name: 'Bybit', code: 'BY', bg: 'bg-gray-900 text-amber-400', tag: 'NEW' },
-      { name: 'PayPal', code: 'PP', bg: 'bg-indigo-900 text-white', tag: 'NEW' },
-      { name: 'Luno', code: 'LN', bg: 'bg-sky-600 text-white', tag: 'NEW' },
-      { name: 'Zelle', code: 'Z', bg: 'bg-purple-600 text-white', tag: 'NEW' },
+      { name: 'PayPal', code: 'PP', bg: 'bg-[#003087] text-white', tag: 'NEW' },
+      { name: 'Zelle', code: 'Z', bg: 'bg-[#6D1ED4] text-white', tag: 'NEW' },
+      { name: 'Apple Pay', code: 'AP', bg: 'bg-zinc-900 text-white', tag: 'NEW' },
       { name: 'Venmo', code: 'V', bg: 'bg-sky-500 text-white', tag: 'NEW' },
+      { name: 'Luno', code: 'LN', bg: 'bg-sky-600 text-white', tag: 'NEW' },
       { name: 'Bitso', code: 'BS', bg: 'bg-emerald-700 text-white', tag: 'NEW' },
       { name: 'Gcash', code: 'GC', bg: 'bg-blue-500 text-white', tag: 'NEW' },
       { name: 'MetaMask', code: 'MM', bg: 'bg-orange-500 text-white', tag: 'NEW' },
@@ -1491,13 +1866,6 @@
       { name: 'Altcoin Trader', code: 'AT', bg: 'bg-zinc-800 text-white', tag: 'NEW' },
       { name: 'XT Wallet', code: 'XT', bg: 'bg-yellow-400 text-gray-900', tag: 'NEW' },
       { name: 'Roqqu', code: 'RQ', bg: 'bg-violet-600 text-white', tag: 'NEW' }
-    ];
-
-    const cryptosData = [
-      { name: 'Bitcoin', symbol: 'BTC' },
-      { name: 'Ethereum', symbol: 'ETH' },
-      { name: 'TRC20', symbol: 'USDT' },
-      { name: 'ERC20', symbol: 'USDT' }
     ];
 
     function switchView(viewName) {
@@ -1519,8 +1887,10 @@
         if (btn.dataset.tab === tabName) btn.classList.add('active');
       });
       if (tabName === 'receipt-gen') {
-        document.getElementById('receipt-form').classList.remove('hidden');
-        document.getElementById('withdrawal-output-panel').classList.add('hidden');
+        selectReceiptPlatform(state.receiptPlatform || 'Binance');
+      }
+      if (tabName === 'composer') {
+        applyComposerPlatformConfig(state.selectedWallet.name);
       }
       lucide.createIcons();
     }
@@ -1584,11 +1954,11 @@
         <div class="bg-white px-4 py-2.5 rounded-lg border border-gray-100 card-shadow flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div class="flex items-center gap-2.5">
             <span class="w-1.5 h-1.5 rounded-full bg-[#7cb518]"></span>
-            <span class="font-bold text-gray-900 w-20">${item.wallet}</span>
+            <span class="font-bold text-gray-900 w-24">${item.wallet}</span>
             <span class="text-gray-300">|</span>
             <span class="font-extrabold text-[#7cb518]">${item.amount}</span>
             <span class="text-gray-300 hidden sm:inline">|</span>
-            <span class="text-gray-400 hidden sm:inline">Sent to ${item.recipient}</span>
+            <span class="text-gray-400 hidden sm:inline">To ${item.recipient}</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="text-[10px] text-gray-400">${item.time}</span>
@@ -1619,12 +1989,30 @@
       `).join('');
     }
 
+    function applyComposerPlatformConfig(name) {
+      const cfg = getPlatformConfig(name);
+      const firstAsset = cfg.assets[0];
+      state.selectedCrypto = { name: firstAsset.name, symbol: firstAsset.symbol, isFiat: firstAsset.isFiat };
+      document.getElementById('selected-crypto-label').textContent = `${firstAsset.name} (${firstAsset.symbol})`;
+
+      document.getElementById('composer-asset-label').textContent = cfg.assets.length === 1
+        ? 'Currency (USD Only)'
+        : 'Currency / Cryptocurrency';
+      document.getElementById('composer-qty-label').textContent = firstAsset.isFiat ? 'Amount (USD)' : 'Quantity / Amount';
+      document.getElementById('composer-dest-label').textContent = cfg.destLabel;
+      document.getElementById('tx-address').placeholder = cfg.destPlaceholder;
+      document.getElementById('composer-recipient-label').textContent = cfg.recipientLabel;
+      document.getElementById('tx-recipient').placeholder = cfg.recipientPlaceholder;
+      filterCryptoList();
+    }
+
     function selectWalletForComposer(name, code, bg) {
       state.selectedWallet = { name, code, bg };
-      document.getElementById('composer-title').textContent = `Send Mail via ${name} Wallet`;
+      document.getElementById('composer-title').textContent = `Send ${name} Notification`;
       const badge = document.getElementById('composer-badge');
-      badge.textContent = `${name} Wallet`;
+      badge.textContent = name;
       badge.className = `px-3 py-1 rounded-lg font-extrabold text-[11px] shadow-2xs ${bg}`;
+      applyComposerPlatformConfig(name);
       setAppTab('composer');
     }
 
@@ -1636,12 +2024,13 @@
     function filterCryptoList() {
       const q = (document.getElementById('crypto-search-input')?.value || '').toLowerCase();
       const list = document.getElementById('crypto-options-list');
-      const filtered = cryptosData.filter(c => c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q));
+      const cfg = getPlatformConfig(state.selectedWallet.name);
+      const filtered = cfg.assets.filter(c => c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q));
 
       list.innerHTML = filtered.map(c => {
         const isSelected = state.selectedCrypto.name === c.name && state.selectedCrypto.symbol === c.symbol;
         return `
-          <div onclick="chooseCrypto('${c.name}', '${c.symbol}')"
+          <div onclick="chooseCrypto('${c.name}', '${c.symbol}', ${c.isFiat})"
             class="px-3 py-2 cursor-pointer flex items-center justify-between ${isSelected ? 'bg-amber-400 font-bold text-gray-900' : 'hover:bg-gray-50 text-gray-700'}">
             <span>${c.name}</span>
             <span class="text-[10px] font-mono opacity-80">${c.symbol}</span>
@@ -1650,9 +2039,10 @@
       }).join('');
     }
 
-    function chooseCrypto(name, symbol) {
-      state.selectedCrypto = { name, symbol };
+    function chooseCrypto(name, symbol, isFiat) {
+      state.selectedCrypto = { name, symbol, isFiat };
       document.getElementById('selected-crypto-label').textContent = `${name} (${symbol})`;
+      document.getElementById('composer-qty-label').textContent = isFiat ? 'Amount (USD)' : 'Quantity / Amount';
       document.getElementById('crypto-dropdown-menu').classList.add('hidden');
     }
 
@@ -1676,8 +2066,8 @@
       const qty = document.getElementById('tx-quantity').value || '0.00';
       const sym = state.selectedCrypto.symbol;
       const wallet = state.selectedWallet.name;
-      document.getElementById('billing-textarea').value =
-        `${wallet} notification: ${qty} ${sym} transaction prepared for delivery.`;
+      const formatted = sym === 'USD' ? `$${qty} USD` : `${qty} ${sym}`;
+      document.getElementById('billing-textarea').value = `${wallet} transfer: ${formatted}`;
     }
 
     function handleSimulateSend(e) {
@@ -1686,7 +2076,8 @@
       const addr = document.getElementById('tx-address').value;
       const recipient = document.getElementById('tx-recipient').value;
       const billingText = document.getElementById('billing-textarea').value;
-      const amountStr = `${qty} ${state.selectedCrypto.symbol}`;
+      const sym = state.selectedCrypto.symbol;
+      const amountStr = sym === 'USD' ? `$${Number(qty).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD` : `${qty} ${sym}`;
 
       const sendingModal = document.getElementById('sending-modal');
       sendingModal.classList.remove('hidden');
@@ -1704,7 +2095,7 @@
         syncStats();
         renderHistoryTable();
 
-        document.getElementById('modal-wallet-name').textContent = `${state.selectedWallet.name} Wallet`;
+        document.getElementById('modal-wallet-name').textContent = state.selectedWallet.name;
         document.getElementById('modal-amount').textContent = amountStr;
         document.getElementById('modal-recipient').textContent = recipient;
         document.getElementById('modal-address').textContent = addr;
@@ -1725,7 +2116,63 @@
       document.getElementById('preview-modal').classList.add('hidden');
     }
 
-    // Receipt Generator & Withdrawal Details Output
+    // =========================================================
+    // PLATFORM-SPECIFIC RECEIPT GENERATOR LOGIC
+    // =========================================================
+    function hideAllReceiptOutputs() {
+      ['withdrawal-output-panel', 'cashapp-output-panel', 'zelle-output-panel', 'paypal-output-panel', 'apple-output-panel', 'compact-output-panel'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+    }
+
+    function selectReceiptPlatform(platformName) {
+      state.receiptPlatform = platformName;
+      const cfg = getPlatformConfig(platformName);
+
+      // Update active pill styling
+      document.querySelectorAll('.rplat-btn').forEach(btn => {
+        if (btn.dataset.rplat === platformName) {
+          btn.className = 'rplat-btn py-2 px-2.5 rounded-lg border-2 border-[#7cb518] bg-[#eef7df] text-gray-900 font-bold text-[11px] flex items-center justify-center gap-1.5';
+        } else {
+          btn.className = 'rplat-btn py-2 px-2.5 rounded-lg border border-gray-200 bg-white text-gray-700 font-semibold text-[11px] flex items-center justify-center gap-1.5';
+        }
+      });
+
+      document.getElementById('receipt-page-title').textContent = `Generate ${platformName} Receipt`;
+      const topBadge = document.getElementById('receipt-top-badge');
+      topBadge.textContent = platformName;
+      topBadge.className = `px-3 py-1 rounded-lg font-extrabold text-[10px] shadow-2xs ${cfg.badgeClass}`;
+      document.getElementById('rec-form-subtitle').textContent = `Enter transaction details for ${platformName}`;
+
+      // Populate allowed currencies/assets for this exact platform
+      const cryptoSelect = document.getElementById('rec-crypto');
+      cryptoSelect.innerHTML = cfg.assets.map(a => `
+        <option value="${a.name} (${a.symbol})" data-net="${a.net}" data-sym="${a.symbol}" data-fee="${a.fee}" data-usd-rate="${a.usdRate}" data-fiat="${a.isFiat}">
+          ${a.name} (${a.symbol})
+        </option>
+      `).join('');
+
+      document.getElementById('rec-address-label').textContent = cfg.destLabel;
+      document.getElementById('rec-address').placeholder = cfg.destPlaceholder;
+      document.getElementById('rec-recipient-name-label').textContent = cfg.recipientLabel;
+      document.getElementById('rec-recipient-name').placeholder = cfg.recipientPlaceholder;
+
+      // Show note row for Cash App, Zelle, PayPal, Apple Pay
+      const showNote = ['Cashapp', 'Zelle', 'PayPal', 'Apple Pay'].includes(platformName);
+      document.getElementById('rec-note-row').classList.toggle('hidden', !showNote);
+
+      // Fee section visibility
+      document.getElementById('rec-fee-section').classList.toggle('hidden', !cfg.hasFee);
+
+      // Reset inputs blank so user types fresh values
+      document.getElementById('rec-amount').value = '';
+      document.getElementById('rec-usd').value = '';
+      document.getElementById('rec-fee').value = '';
+
+      syncReceiptDefaults();
+      backToReceiptForm();
+    }
+
     function shortenAddress(addr) {
       if (!addr || addr.length <= 10) return addr || '1xdfwr...reee';
       return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
@@ -1749,42 +2196,71 @@
       return `${h}:${min} ${ampm}`;
     }
 
+    function formatUsd(val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return '$0.00';
+      return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getInitials(name) {
+      const parts = (name || 'U').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
     function syncReceiptDefaults() {
       const sel = document.getElementById('rec-crypto');
       const opt = sel.options[sel.selectedIndex];
+      if (!opt) return;
+
+      const isFiat = opt.dataset.fiat === 'true';
+      const sym = opt.dataset.sym || 'USD';
       const rawQty = document.getElementById('rec-amount').value;
       const feeInput = document.getElementById('rec-fee');
 
+      // Hide separate USD equivalent box if the selected currency is already USD
+      document.getElementById('rec-usd-wrapper').classList.toggle('hidden', isFiat);
+      document.getElementById('rec-amount-label').textContent = isFiat ? 'Amount (USD)' : `Amount (${sym})`;
+
+      // For Cash App or PayPal, show fee section only when sending BTC/USDT
+      if (state.receiptPlatform === 'Cashapp' || state.receiptPlatform === 'PayPal') {
+        document.getElementById('rec-fee-section').classList.toggle('hidden', isFiat);
+      }
+
       if (rawQty.trim() === '') {
         feeInput.value = '';
+        document.getElementById('rec-usd').value = '';
         return;
       }
 
       const qty = parseFloat(rawQty);
-      const sym = opt.dataset.sym || 'BTC';
       const baseFee = opt.dataset.fee || `0.0005 ${sym}`;
 
       if (!isNaN(qty) && qty > 0) {
-        if (sym === 'BTC') {
-          const calcFee = Math.max(0.0001, Math.min(0.005, qty * 0.000025));
-          feeInput.value = `${parseFloat(calcFee.toFixed(6))} BTC`;
-        } else if (sym === 'ETH') {
-          const calcFee = Math.max(0.0005, Math.min(0.05, qty * 0.0005));
-          feeInput.value = `${parseFloat(calcFee.toFixed(6))} ETH`;
-        } else if (sym === 'USDT') {
-          const isTrc = sel.value.includes('TRC20');
-          feeInput.value = isTrc ? '1 USDT' : '4.5 USDT';
-        } else if (sym === 'BNB') {
-          const calcFee = Math.max(0.0002, Math.min(0.01, qty * 0.0001));
-          feeInput.value = `${parseFloat(calcFee.toFixed(6))} BNB`;
+        if (isFiat) {
+          feeInput.value = '$0.00';
+          document.getElementById('rec-usd').value = formatUsd(qty);
         } else {
-          feeInput.value = baseFee;
-        }
+          if (sym === 'BTC') {
+            const calcFee = Math.max(0.0001, Math.min(0.005, qty * 0.000025));
+            feeInput.value = `${parseFloat(calcFee.toFixed(6))} BTC`;
+          } else if (sym === 'ETH') {
+            const calcFee = Math.max(0.0005, Math.min(0.05, qty * 0.0005));
+            feeInput.value = `${parseFloat(calcFee.toFixed(6))} ETH`;
+          } else if (sym === 'USDT') {
+            const isTrc = sel.value.includes('TRC20');
+            feeInput.value = isTrc ? '1 USDT' : '4.5 USDT';
+          } else if (sym === 'BNB') {
+            const calcFee = Math.max(0.0002, Math.min(0.01, qty * 0.0001));
+            feeInput.value = `${parseFloat(calcFee.toFixed(6))} BNB`;
+          } else {
+            feeInput.value = baseFee;
+          }
 
-        const rate = parseFloat(opt.dataset.usdRate || '0');
-        if (!isNaN(rate) && rate > 0) {
-          const usdVal = (qty * rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-          document.getElementById('rec-usd').value = `$${usdVal}`;
+          const rate = parseFloat(opt.dataset.usdRate || '0');
+          if (!isNaN(rate) && rate > 0) {
+            document.getElementById('rec-usd').value = formatUsd(qty * rate);
+          }
         }
       } else {
         feeInput.value = baseFee;
@@ -1814,32 +2290,24 @@
       document.getElementById('custom-date-inputs').classList.toggle('hidden', !checked);
     }
 
-    function formatNowTimestamp() {
-      const d = new Date();
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    }
-
     const RECEIPT_GENERATION_DELAY_MS = 15 * 1000; // 15 seconds
-
-    function resolveReceiptStyleInwardly(usdStr, addr) {
-      if (usdStr && addr.includes('...')) {
-        return 'compact';
-      }
-      return 'binance';
-    }
 
     function handleGenerateReceipt(e) {
       e.preventDefault();
+      const platform = state.receiptPlatform;
+      const cfg = getPlatformConfig(platform);
       const sel = document.getElementById('rec-crypto');
       const opt = sel.options[sel.selectedIndex];
-      const sym = opt.dataset.sym || 'BTC';
-      const net = opt.dataset.net || 'BTC';
+      const sym = opt.dataset.sym || 'USD';
+      const net = opt.dataset.net || sym;
+      const isFiat = opt.dataset.fiat === 'true';
+
       const qty = document.getElementById('rec-amount').value.trim();
-      const usdStr = document.getElementById('rec-usd').value.trim();
+      const usdStr = document.getElementById('rec-usd').value.trim() || formatUsd(qty);
+      const recipientName = document.getElementById('rec-recipient-name').value.trim() || 'Recipient';
       const addr = document.getElementById('rec-address').value.trim();
-      const fee = document.getElementById('rec-fee').value.trim() || `0.0005 ${sym}`;
-      const style = resolveReceiptStyleInwardly(usdStr, addr);
+      const note = document.getElementById('rec-note').value.trim();
+      const fee = document.getElementById('rec-fee').value.trim() || (isFiat ? '$0.00' : `0.0005 ${sym}`);
 
       const now = new Date();
       const pad = n => String(n).padStart(2, '0');
@@ -1850,6 +2318,8 @@
       const datePart = (useCustom && document.getElementById('rec-date').value) ? document.getElementById('rec-date').value : defaultDate;
       const timePart = (useCustom && document.getElementById('rec-time').value) ? document.getElementById('rec-time').value : defaultTime;
       const timestamp = `${datePart} ${timePart}`;
+      const prettyDate = formatPrettyDate(datePart);
+      const prettyTime = formatPrettyTime(timePart);
 
       const sendingModal = document.getElementById('sending-modal');
       sendingModal.classList.remove('hidden');
@@ -1861,18 +2331,78 @@
         state.receiptsCount += 1;
         syncStats();
         document.getElementById('receipt-form').classList.add('hidden');
+        hideAllReceiptOutputs();
 
-        if (style === 'compact') {
-          document.getElementById('cmp-headline-amount').textContent = `${qty} ${sym}`;
-          document.getElementById('cmp-subline-usd').textContent = usdStr
-            ? `${isSend ? 'Sent' : 'Received'} ${usdStr} ${isSend ? 'to' : 'from'} ${shortenAddress(addr)}`
-            : `${isSend ? 'Sent' : 'Received'} ${qty} ${sym} ${isSend ? 'to' : 'from'} ${shortenAddress(addr)}`;
+        if (cfg.receiptTemplate === 'cashapp') {
+          document.getElementById('ca-avatar').textContent = getInitials(recipientName);
+          document.getElementById('ca-recipient-name').textContent = recipientName;
+          document.getElementById('ca-cashtag').textContent = addr.startsWith('$') ? addr : (isFiat ? `$${addr.replace(/[^a-zA-Z0-9_]/g, '').toLowerCase()}` : shortenAddress(addr));
+
+          if (isFiat) {
+            document.getElementById('ca-amount').textContent = formatUsd(qty);
+            document.getElementById('ca-sub-usd').classList.add('hidden');
+            document.getElementById('ca-source').textContent = 'Cash Balance';
+            document.getElementById('ca-fee-row').classList.add('hidden');
+          } else {
+            document.getElementById('ca-amount').textContent = `${qty} ${sym}`;
+            document.getElementById('ca-sub-usd').textContent = `≈ ${usdStr} USD`;
+            document.getElementById('ca-sub-usd').classList.remove('hidden');
+            document.getElementById('ca-source').textContent = sym === 'BTC' ? 'Bitcoin Wallet' : 'USDT Wallet';
+            document.getElementById('ca-fee').textContent = fee;
+            document.getElementById('ca-fee-row').classList.remove('hidden');
+          }
+          document.getElementById('ca-note').textContent = note || (isSend ? 'Payment Sent' : 'Payment Received');
+          document.getElementById('ca-status-label').textContent = isSend ? 'Completed' : 'Received';
+          document.getElementById('ca-datetime').textContent = `${prettyDate} at ${prettyTime}`;
+          document.getElementById('cashapp-output-panel').classList.remove('hidden');
+
+        } else if (cfg.receiptTemplate === 'zelle') {
+          document.getElementById('zl-direction').textContent = isSend ? 'You Sent' : 'You Received';
+          document.getElementById('zl-amount').textContent = formatUsd(qty);
+          document.getElementById('zl-recipient').textContent = recipientName;
+          document.getElementById('zl-contact').textContent = addr;
+          document.getElementById('zl-date').textContent = prettyDate;
+          document.getElementById('zl-memo').textContent = note || 'Zelle Transfer';
+          document.getElementById('zelle-output-panel').classList.remove('hidden');
+
+        } else if (cfg.receiptTemplate === 'paypal') {
+          document.getElementById('pp-direction-text').textContent = isSend ? 'Payment sent to' : 'Payment received from';
+          document.getElementById('pp-recipient').textContent = `${recipientName} (${addr})`;
+          if (isFiat) {
+            document.getElementById('pp-amount').textContent = `${formatUsd(qty)} USD`;
+            document.getElementById('pp-sub-usd').classList.add('hidden');
+            document.getElementById('pp-funding').textContent = 'PayPal Balance';
+            document.getElementById('pp-fee').textContent = '$0.00 USD';
+          } else {
+            document.getElementById('pp-amount').textContent = `${qty} ${sym}`;
+            document.getElementById('pp-sub-usd').textContent = `Value: ${usdStr} USD`;
+            document.getElementById('pp-sub-usd').classList.remove('hidden');
+            document.getElementById('pp-funding').textContent = 'PayPal Crypto Hub';
+            document.getElementById('pp-fee').textContent = fee;
+          }
+          document.getElementById('pp-date').textContent = `${prettyDate}, ${prettyTime}`;
+          document.getElementById('pp-note').textContent = note || 'Friends & Family';
+          document.getElementById('paypal-output-panel').classList.remove('hidden');
+
+        } else if (cfg.receiptTemplate === 'apple') {
+          document.getElementById('ap-amount').textContent = formatUsd(qty);
+          document.getElementById('ap-recipient').textContent = `${isSend ? 'Sent to' : 'Received from'} ${recipientName}`;
+          document.getElementById('ap-date').textContent = `${prettyDate}, ${prettyTime}`;
+          document.getElementById('apple-output-panel').classList.remove('hidden');
+
+        } else if (cfg.receiptTemplate === 'compact') {
+          document.getElementById('cmp-platform-label').textContent = `${platform} Receipt`;
+          document.getElementById('cmp-headline-amount').textContent = isFiat ? formatUsd(qty) : `${qty} ${sym}`;
+          document.getElementById('cmp-subline-usd').textContent = isFiat
+            ? `${isSend ? 'Sent' : 'Received'} ${formatUsd(qty)} ${isSend ? 'to' : 'from'} ${addr}`
+            : `${isSend ? 'Sent' : 'Received'} ${usdStr} ${isSend ? 'to' : 'from'} ${shortenAddress(addr)}`;
           document.getElementById('cmp-fee').textContent = fee;
-          document.getElementById('cmp-date').textContent = formatPrettyDate(datePart);
-          document.getElementById('cmp-time').textContent = formatPrettyTime(timePart);
-          document.getElementById('withdrawal-output-panel').classList.add('hidden');
+          document.getElementById('cmp-date').textContent = prettyDate;
+          document.getElementById('cmp-time').textContent = prettyTime;
           document.getElementById('compact-output-panel').classList.remove('hidden');
+
         } else {
+          // Binance Withdrawal Details
           document.getElementById('out-headline-amount').textContent = `${isSend ? '-' : '+'}${qty} ${sym}`;
           document.getElementById('out-status-note').textContent = isSend
             ? 'Crypto transferred out of Binance. Please contact the recipient platform for your transaction receipt.'
@@ -1883,7 +2413,6 @@
           document.getElementById('out-fee').textContent = fee;
           document.getElementById('out-wallet').textContent = 'Spot Wallet';
           document.getElementById('out-date').textContent = timestamp;
-          document.getElementById('compact-output-panel').classList.add('hidden');
           document.getElementById('withdrawal-output-panel').classList.remove('hidden');
         }
         lucide.createIcons();
@@ -1891,8 +2420,7 @@
     }
 
     function backToReceiptForm() {
-      document.getElementById('withdrawal-output-panel').classList.add('hidden');
-      document.getElementById('compact-output-panel').classList.add('hidden');
+      hideAllReceiptOutputs();
       document.getElementById('receipt-form').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -1928,6 +2456,7 @@
     renderLandingActivity();
     renderWalletsGrid();
     renderHistoryTable();
+    selectReceiptPlatform('Binance');
     lucide.createIcons();
   </script>
 </body>
