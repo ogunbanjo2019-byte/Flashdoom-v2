@@ -1257,7 +1257,7 @@
                   </div>
                 </div>
 
-                <!-- Email Receipt Delivery to Login Gmail -->
+                <!-- Gmail Notification (Customizable) -->
                 <div class="bg-white rounded-xl p-5 border border-gray-100 card-shadow space-y-3">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
@@ -1265,33 +1265,51 @@
                         <i data-lucide="mail" class="w-4 h-4"></i>
                       </div>
                       <div>
-                        <h3 class="text-xs font-bold text-gray-900">Send Receipt to Login Email</h3>
-                        <p id="rec-login-email-hint" class="text-[10px] text-gray-500">Delivers receipt summary to the Gmail used at login</p>
+                        <h3 class="text-xs font-bold text-gray-900">Gmail Notification</h3>
+                        <p class="text-[10px] text-gray-500">Customize recipient, subject, and details included in the Gmail message</p>
                       </div>
                     </div>
 
                     <label class="relative inline-flex items-center cursor-pointer">
-                      <input type="checkbox" id="rec-email-toggle" checked onchange="toggleReceiptEmailBox()" class="sr-only peer">
+                      <input type="checkbox" id="rec-email-toggle" onchange="toggleReceiptEmailBox()" class="sr-only peer">
                       <div class="w-9 h-5 bg-gray-200 rounded-full peer peer-checked:bg-[#7cb518] after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-full"></div>
                     </label>
                   </div>
 
-                  <div id="rec-email-inputs" class="pt-2 border-t border-gray-100 space-y-2.5">
+                  <div id="rec-email-inputs" class="hidden pt-2.5 border-t border-gray-100 space-y-2.5">
                     <div class="grid sm:grid-cols-2 gap-2.5">
                       <div>
-                        <label class="block text-[10px] font-semibold text-gray-600 mb-1">Login Gmail (Auto-Captured)</label>
-                        <input type="email" id="rec-login-email-display" value="" readonly placeholder="Captured from login"
-                          class="w-full px-3 py-2 text-xs border border-gray-200 bg-gray-50 text-gray-700 rounded-lg focus:outline-none" />
+                        <label class="block text-[10px] font-semibold text-gray-600 mb-1">Recipient Gmail Address</label>
+                        <input type="email" id="rec-notify-email" value="" placeholder="recipient@gmail.com"
+                          class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-sky-400" />
                       </div>
                       <div>
-                        <label class="block text-[10px] font-semibold text-gray-600 mb-1">Additional Gmail (Optional)</label>
-                        <input type="email" id="rec-notify-email" value="" placeholder="Optional extra Gmail address"
+                        <label class="block text-[10px] font-semibold text-gray-600 mb-1">Custom Subject (Optional)</label>
+                        <input type="text" id="rec-notify-subject" value="" placeholder="Auto: {Platform} Receipt Notice"
                           class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-sky-400" />
                       </div>
                     </div>
-                    <p class="text-[10px] text-gray-500">
-                      100% front-end only (no backend required): automatically logs your receipt notification and opens a pre-filled Gmail / Mail App draft to your login email when generated.
-                    </p>
+
+                    <div>
+                      <label class="block text-[10px] font-semibold text-gray-600 mb-1">Custom Message Note (Optional)</label>
+                      <input type="text" id="rec-notify-custom-msg" value="" placeholder="Optional top message line inside the Gmail body"
+                        class="w-full px-3 py-2 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-sky-400" />
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-1 text-[10px] text-gray-600">
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="rec-inc-txid" checked class="rounded border-gray-300 text-sky-600 focus:ring-0" />
+                        <span>Include Txid</span>
+                      </label>
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="rec-inc-fee" checked class="rounded border-gray-300 text-sky-600 focus:ring-0" />
+                        <span>Include Fee &amp; Wallet</span>
+                      </label>
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="rec-inc-date" checked class="rounded border-gray-300 text-sky-600 focus:ring-0" />
+                        <span>Include Date</span>
+                      </label>
+                    </div>
                   </div>
                 </div>
 
@@ -2463,47 +2481,58 @@
         }
 
         const emailToggleChecked = document.getElementById('rec-email-toggle')?.checked;
-        const inputEmail = (document.getElementById('rec-notify-email')?.value || '').trim();
-        const loginEmail = (state.userEmail || document.getElementById('login-email')?.value || '').trim();
+        const notifyEmail = (document.getElementById('rec-notify-email')?.value || '').trim();
 
-        const targetEmails = [];
-        if (loginEmail) targetEmails.push(loginEmail);
-        if (inputEmail && !targetEmails.includes(inputEmail)) targetEmails.push(inputEmail);
+        if (emailToggleChecked && notifyEmail) {
+          const customSubject = (document.getElementById('rec-notify-subject')?.value || '').trim();
+          const customTopMsg = (document.getElementById('rec-notify-custom-msg')?.value || '').trim();
+          const incTxid = document.getElementById('rec-inc-txid')?.checked ?? true;
+          const incFee = document.getElementById('rec-inc-fee')?.checked ?? true;
+          const incDate = document.getElementById('rec-inc-date')?.checked ?? true;
 
-        if ((emailToggleChecked || targetEmails.length > 0) && targetEmails.length > 0) {
-          const primaryEmail = targetEmails[0];
-          const allRecipientsStr = targetEmails.join(', ');
           const displayAmount = isFiat ? formatUsd(qty) : `${qty} ${sym}`;
-          const receiptEmailBody = [
-            `${platform} Transaction Receipt`,
-            `----------------------------------------`,
-            `Type: ${isSend ? 'Sent' : 'Received'}`,
-            `Amount: ${displayAmount}`,
-            !isFiat ? `USD Equivalent: ${usdStr}` : null,
-            `Asset / Network: ${sym} (${net})`,
-            `Recipient: ${recipientName}`,
-            `Destination / Account: ${addr}`,
-            `Fee: ${fee}`,
-            note ? `Note / Memo: ${note}` : null,
-            `Date & Time: ${timestamp}`,
-            `Recipient Gmail(s): ${allRecipientsStr}`
-          ].filter(Boolean).join('\n');
+          const headlineAmt = isFiat
+            ? `${isSend ? '-' : '+'}${formatUsd(qty)}`
+            : `${isSend ? '-' : '+'}${qty} ${sym}`;
+          const defaultStatusMsg = isSend
+            ? `Crypto transferred out of ${platform}. Please review the transaction details below.`
+            : `Crypto credited to ${platform}. Please review the transaction details below.`;
+          const statusMsg = customTopMsg || defaultStatusMsg;
+          const txidVal = document.getElementById('out-txid')?.textContent?.trim() || 'ibmAs9gLkmryuhflUrZ8l6XFewp6vXAVFmpRfBOIOZRIC3e7WM2FLHvja0OirM';
 
-          targetEmails.forEach(addrEmail => {
-            state.mailsCount += 1;
-            state.history.unshift({
-              wallet: `${platform} Receipt`,
-              amount: displayAmount,
-              recipient: addrEmail,
-              time: 'Just now'
-            });
+          const detailRows = [
+            `Network          : ${net}`,
+            `Address          : ${addr}`,
+            incTxid ? `Txid             : ${txidVal}` : null,
+            `Amount           : ${displayAmount}`,
+            recipientName ? `Recipient        : ${recipientName}` : null,
+            incFee ? `Network fee      : ${fee}` : null,
+            incFee ? `Wallet           : Spot Wallet` : null,
+            incDate ? `Date             : ${timestamp}` : null,
+            note ? `Memo / Note      : ${note}` : null
+          ].filter(Boolean);
+
+          const gmailNotificationBody = [
+            `${platform} — Transaction Details`,
+            `----------------------------------------`,
+            `${headlineAmt}   [Completed]`,
+            `${statusMsg}`,
+            ``,
+            ...detailRows
+          ].join('\n');
+
+          state.mailsCount += 1;
+          state.history.unshift({
+            wallet: `${platform} Notification`,
+            amount: headlineAmt,
+            recipient: notifyEmail,
+            time: 'Just now'
           });
           syncStats();
           renderHistoryTable();
 
-          const subjectText = `${platform} Receipt — ${displayAmount}`;
-          const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(allRecipientsStr)}&su=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(receiptEmailBody)}`;
-          const mailtoUrl = `mailto:${encodeURIComponent(allRecipientsStr)}?subject=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(receiptEmailBody)}`;
+          const subjectText = customSubject || `${platform} Notification: ${headlineAmt}`;
+          const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(notifyEmail)}&su=${encodeURIComponent(subjectText)}&body=${encodeURIComponent(gmailNotificationBody)}`;
 
           const activePanel = document.querySelector('#tab-receipt-gen > div[id$="-output-panel"]:not(.hidden)');
           if (activePanel) {
@@ -2511,15 +2540,12 @@
             if (!bar) {
               bar = document.createElement('div');
               bar.id = 'receipt-email-alert-bar';
-              bar.className = 'mx-5 mt-4 p-3 rounded-xl bg-sky-950/90 border border-sky-700/60 text-sky-100 text-[11px] flex flex-wrap items-center justify-between gap-2';
+              bar.className = 'mx-5 mt-4 px-4 py-3 rounded-xl bg-[#111827] border border-slate-700/80 text-slate-100 text-xs flex flex-wrap items-center justify-between gap-2';
               activePanel.prepend(bar);
             }
             bar.innerHTML = `
-              <span>Receipt wired to login &amp; active Gmail(s): <strong>${allRecipientsStr}</strong>.</span>
-              <div class="flex items-center gap-2">
-                <a id="auto-gmail-compose-link" href="${gmailComposeUrl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-red-600 hover:bg-red-500 text-white font-bold text-[10px]">Open in Gmail</a>
-                <a href="${mailtoUrl}" class="px-2.5 py-1 rounded bg-sky-500 hover:bg-sky-400 text-white font-bold text-[10px]">Mail App</a>
-              </div>
+              <span>Custom Gmail notification ready for <strong>${notifyEmail}</strong>.</span>
+              <a id="auto-gmail-compose-link" href="${gmailComposeUrl}" target="_blank" rel="noopener" class="px-3 py-1 rounded-lg bg-[#2a2f38] hover:bg-[#343a46] text-white font-semibold text-[11px]">Open Gmail</a>
             `;
             const gmailLink = document.getElementById('auto-gmail-compose-link');
             if (gmailLink) {
@@ -2575,17 +2601,6 @@
       const loginInputVal = (document.getElementById('login-email')?.value || '').trim();
       if (loginInputVal) {
         state.userEmail = loginInputVal;
-      }
-      const targetEmail = state.userEmail || loginInputVal || '';
-      const loginDisplayInput = document.getElementById('rec-login-email-display');
-      const hintEl = document.getElementById('rec-login-email-hint');
-      if (loginDisplayInput) {
-        loginDisplayInput.value = targetEmail;
-      }
-      if (hintEl) {
-        hintEl.textContent = targetEmail
-          ? `Wired to login email (${targetEmail}) plus any extra Gmail you enter`
-          : 'Delivers receipt summary to the Gmail used at login';
       }
     }
 
